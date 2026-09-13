@@ -174,4 +174,4 @@ High-signal routes exposed by the package:
 
 ## License
 
-MIT
+Existing MIT permissions are preserved. See [LICENSING.md](LICENSING.md) for the terms applying to eligible original material.
