@@ -21,25 +21,29 @@
 
 ## Overview
 
-`client-airifica` is the server-side package that powers the Airifica web product inside an ElizaOS runtime.
+`client-airifica` runs inside ElizaOS and manages wallet sessions, conversations, market data and trade proposals for [Airifica Web](https://github.com/0xfunboy/airifica-web). The web app renders the 3D avatar and handles voice interaction. The [Telegram client](https://github.com/0xfunboy/client-telegram-airifica) presents linked accounts, positions and alerts in chat.
 
-It owns the trusted boundary between browser sessions and trading infrastructure:
+## From wallet to conversation
 
-- Solana wallet challenge / verify auth
-- per-wallet session creation and conversation routing
+1. The browser requests a challenge and sends the signed response to `POST /api/auth/verify`.
+2. The [server](src/server.ts) verifies the signature and lets the browser create or resume a conversation through `POST /api/airi3/session`.
+3. The client sends the wallet address and `conversationId` with each message. It uses the same pair to load the corresponding history.
+
+The backend also handles the following operations.
+
 - live market context and venue resolution
 - Pacifica onboarding, overview, order execution, and close flows
 - Jupiter-linked spot tracking and lifecycle notifications
 - Telegram linking, internal bot APIs, alert delivery, and runtime analytics
 - admin overview and runtime telemetry endpoints
 
-The repository is branded `client-airifica`, but the live compatibility contract intentionally stays on the legacy `airi3` namespace:
+## Compatibility
 
-- HTTP routes remain under `/api/airi3/*`
+The existing `airi3` namespace keeps deployed clients compatible.
+
+- product routes use `/api/airi3/*` and wallet authentication uses `/api/auth/*`
 - env compatibility still accepts `AIRI3_*`
 - the Eliza client id remains `airi3`
-
-That lets the package drop into the current Airifica stack without forcing a route migration in the web frontend.
 
 ## Features
 
@@ -137,7 +141,7 @@ This repository is the package only. It is typically consumed from an ElizaOS ru
 
 ## Core Runtime Surface
 
-High-signal routes exposed by the package:
+These routes are registered in [src/server.ts](src/server.ts).
 
 - `GET /api/airi3/health`
 - `POST /api/auth/challenge`
@@ -151,7 +155,7 @@ High-signal routes exposed by the package:
 - `GET /api/airi3/pacifica/overview`
 - `POST /api/airi3/pacifica/positions/close`
 - `GET /api/airi3/admin/overview`
-- `POST /api/airi3/telegram/link/code`
+- `POST /api/airi3/telegram/link/request`
 - `GET /api/airi3/telegram/link/status`
 
 ## Security Model
